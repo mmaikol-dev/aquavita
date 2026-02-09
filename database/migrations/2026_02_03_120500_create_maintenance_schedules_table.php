@@ -1,0 +1,38 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('maintenance_schedules', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('asset_id')->constrained()->cascadeOnDelete();
+            $table->unsignedSmallInteger('year');
+            $table->unsignedTinyInteger('quarter');
+            $table->foreignId('assigned_technician_id')->nullable()->constrained('technicians')->nullOnDelete();
+            $table->date('due_date');
+            $table->string('status')->default('pending');
+            $table->timestamps();
+
+            $table->unique(['asset_id', 'year', 'quarter']);
+            $table->index(['year', 'quarter']);
+            $table->index('status');
+            $table->index('due_date');
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('maintenance_schedules');
+    }
+};
